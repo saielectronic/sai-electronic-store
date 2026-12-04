@@ -1674,95 +1674,80 @@ async function publishToOnlineNow() {
   }
 }
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-(function () {
-  const SB_URL = "https://oeigtviwcirfmofghaqb.supabase.co";
-  const SB_KEY = "इथे_तुमची_sb_publishable_KEY_टाका";
-  const SB_BUCKET = "Public-bucket";
-  const SB_ROW_ID = "sai_electronic_main_store";
+window.addEventListener("DOMContentLoaded", () => {
+  loadStoreDataFromOnline();
+});
 
-  if (!window.supabase || !SB_KEY || SB_KEY.includes("इथे_तुमची")) return;
-  const sb = window.supabase.createClient(SB_URL, SB_KEY);
-
-  window.uploadToSaiBucket = async function (files) {
-    const out = [];
-    for (const f of Array.from(files || [])) {
-      const name = f.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const p = "p/" + Date.now() + "_" + Math.random().toString(36).slice(2, 6) + "_" + name;
-      const { error } = await sb.storage.from(SB_BUCKET).upload(p, f);
-      if (error) throw error;
-      const { data } = sb.storage.from(SB_BUCKET).getPublicUrl(p);
-      if (data && data.publicUrl) out.push(data.publicUrl);
-    }
-    return out;
-  };
-
-  async function syncFromCloud() {
-    try {
-      const { data, error } = await sb.from("store_data").select("payload").eq("id", SB_ROW_ID).maybeSingle();
-      if (error || !data || !data.payload) return;
-      const d = data.payload;
-      if (Array.isArray(d.products) && typeof products !== "undefined") {
-        products = d.products;
-        localStorage.setItem("sai_elec_products", JSON.stringify(products));
+        }
+        (function() {
+  const addPublishBar = () => {
+    const modalBox = document.querySelector("#adminPanelModal > div");
+    if (!modalBox || document.getElementById("onlinePublishBar")) return;
+    const bar = document.createElement("div");
+    bar.id = "onlinePublishBar";
+    bar.className = "bg-green-50 border-b border-green-300 px-4 py-2 flex items-center justify-between gap-2";
+    bar.innerHTML = `
+      <span class="text-xs font-semibold text-green-900">ग्राहकांना ऑनलाइन बदल पाठवा:</span>
+      <button type="button" id="onlinePublishBtn" class="bg-green-600 text-white text-xs font-bold px-3 py-1.5 rounded">Online Publish</button>
+    `;
+    modalBox.insertBefore(bar, modalBox.children[1] || null);
+        document.getElementById("onlinePublishBtn").onclick = async () => {
+      let token = localStorage.getItem("sai_gh_token") || "";
+      if (!token) {
+        token = (prompt("GitHub Personal Access Token (ghp_...) paste kara:") || "").trim();
+        if (!token) return alert("Token takle nahi!");
+        localStorage.setItem("sai_gh_token", token);
       }
-      if (Array.isArray(d.banners) && typeof banners !== "undefined") {
-        banners = d.banners;
-        localStorage.setItem("sai_elec_banners", JSON.stringify(banners));
-      }
-      if (typeof d.ticker === "string" && typeof ticker !== "undefined") {
-        ticker = d.ticker;
-        localStorage.setItem("sai_elec_ticker", ticker);
-        const el = document.getElementById("ticker-text-display");
-        if (el) el.innerText = ticker;
-      }
-      if (typeof renderProducts === "function") renderProducts();
-      if (typeof renderBannerSlider === "function") renderBannerSlider();
-      if (typeof renderAdminProductsTable === "function") renderAdminProductsTable();
-      if (typeof renderAdminBannersList === "function") renderAdminBannersList();
-    } catch (_) {}
-  }
-
-  async function pushToCloud() {
-    const payload = {
-      updatedAt: new Date().toISOString(),
-      products: typeof products !== "undefined" ? products : [],
-      banners: typeof banners !== "undefined" ? banners : [],
-      ticker: typeof ticker !== "undefined" ? ticker : ""
-    };
-    const { error } = await sb.from("store_data").upsert({ id: SB_ROW_ID, payload, updated_at: new Date().toISOString() }, { onConflict: "id" });
-    if (error) throw error;
-  }
-
-  document.addEventListener("DOMContentLoaded", syncFromCloud);
-
-  setInterval(() => {
-    const box = document.querySelector("#adminPanelModal > div");
-    if (!box || document.getElementById("saiDirectPublishBtn")) return;
-    const btn = document.createElement("button");
-    btn.id = "saiDirectPublishBtn";
-    btn.type = "button";
-    btn.innerText = "Save & Show Online";
-    btn.style.cssText = "margin:8px 16px;padding:8px 14px;background:#16a34a;color:#fff;font-weight:700;border-radius:6px;";
-    btn.onclick = async () => {
-      btn.disabled = true;
-      btn.innerText = "Saving...";
       try {
-        await pushToCloud();
-        alert("Online save झाले!");
+        const owner = "saielectronic";
+        const repo = "sai-electronic-store";
+        const path = "store-data.json";
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+        const headers = {
+          "Authorization": `token ${token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        };
+        let sha = "";
+                const getRes = await fetch(`${apiUrl}?t=${Date.now()}`, {
+          headers,
+          cache: "no-store"
+        });
+          
+        if (getRes.ok) {
+          const info = await getRes.json();
+          sha = info.sha || "";
+        }
+        const payload = {
+          updatedAt: new Date().toISOString(),
+          products: typeof appProducts !== "undefined" ? appProducts : [],
+          banners: typeof appBanners !== "undefined" ? appBanners : [],
+          ticker: typeof appTicker !== "undefined" ? appTicker : ""
+        };
+        const contentBase64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify({
+            message: "Admin update: sync store data",
+            content: contentBase64,
+            branch: "main",
+            ...(sha ? { sha } : {})
+          })
+        });
+        if (!putRes.ok) {
+          const errText = await putRes.text();
+          throw new Error(errText || "GitHub commit fail zala");
+        }
+        alert("✅ ऑनलाइन सिंक यशस्वी! 1-2 मिनिटांत 2ऱ्या फोनवर रिफ्रेश करा.");
       } catch (e) {
-        alert("Error: " + e.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerText = "Save & Show Online";
+        alert("❌ Error: " + e.message);
       }
     };
-    box.prepend(btn);
-  }, 600);
+      
+  };
+  setInterval(addPublishBar, 500);
 })();
-</script>
-
         
     </script>
 </body>
