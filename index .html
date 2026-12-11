@@ -141,37 +141,28 @@
     </div>
   </footer>
 
-  <!-- Customer Details Modal (Name, Mobile Number, Village/City) -->
-  <div id="customerBookingModal" class="fixed inset-0 bg-black/75 z-[60] hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5">
-      <div class="flex items-center justify-between border-b pb-2.5">
-        <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
-          <i class="fa-brands fa-whatsapp text-emerald-600 text-xl"></i>
-          <span>ग्राहक माहिती (Order Booking)</span>
-        </h3>
-        <button onclick="closeBookingModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 w-7 h-7 rounded-full font-bold text-xs">✕</button>
+  <!-- Customer Details Modal -->
+  <div id="customerDetailsModal" class="fixed inset-0 bg-black/75 z-[60] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-extrabold text-base text-slate-900">ग्राहक माहिती</h3>
+        <button onclick="closeCustomerDetailsModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 w-7 h-7 rounded-full font-bold text-xs">✕</button>
       </div>
-
-      <div id="bookingProdSummary" class="bg-slate-50 border rounded-xl p-3 text-xs space-y-0.5"></div>
-
-      <form onsubmit="submitCustomerBooking(event)" class="space-y-3">
+      <div id="detailsProdBox" class="bg-slate-50 border rounded-lg p-2.5 text-xs"></div>
+      <form onsubmit="submitCustomerDetails(event)" class="space-y-2.5">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">ग्राहकाचे नाव *</label>
-          <input id="bookCustName" type="text" required placeholder="उदा. राहुल पाटील"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-600" />
+          <label class="block text-xs font-bold mb-1">नाव *</label>
+          <input id="detailName" type="text" required placeholder="तुमचे नाव" class="w-full border rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">मोबाईल नंबर *</label>
-          <input id="bookCustPhone" type="tel" required placeholder="उदा. 9822001122"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-600" />
+          <label class="block text-xs font-bold mb-1">मोबाईल नंबर *</label>
+          <input id="detailPhone" type="tel" required placeholder="मोबाईल नंबर" class="w-full border rounded-lg px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">गाव / पत्ता *</label>
-          <input id="bookCustVillage" type="text" required placeholder="उदा. फैजपूर / सावदा / रावेर"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-600" />
+          <label class="block text-xs font-bold mb-1">गाव / शहर *</label>
+          <input id="detailCity" type="text" required placeholder="गाव / शहर" class="w-full border rounded-lg px-3 py-2 text-sm" />
         </div>
-
-        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-sm shadow">
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 text-sm">
           <i class="fa-brands fa-whatsapp text-lg"></i>
           <span>WhatsApp वर ऑर्डर पाठवा</span>
         </button>
@@ -209,9 +200,9 @@
 
           <div class="mt-5 pt-4 border-t space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input id="custName" type="text" placeholder="तुमचे नाव" class="border rounded-lg px-3 py-2 text-xs" />
+              <input id="custName" type="text" placeholder="नाव" class="border rounded-lg px-3 py-2 text-xs" />
               <input id="custPhone" type="tel" placeholder="मोबाईल नंबर" class="border rounded-lg px-3 py-2 text-xs" />
-              <input id="custCity" type="text" placeholder="गाव / पत्ता" class="border rounded-lg px-3 py-2 text-xs" />
+              <input id="custCity" type="text" placeholder="गाव / शहर" class="border rounded-lg px-3 py-2 text-xs" />
             </div>
             <button id="modalWhatsappBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 px-4 rounded-xl flex items-center justify-center gap-2 text-sm shadow-md">
               <i class="fa-brands fa-whatsapp text-lg"></i>
@@ -394,7 +385,7 @@
 
   <script>
     // ====== 1. SUPABASE CLOUD CONFIG ======
-    const SUPABASE_URL = "https://oelgtvlwclrfmofghaqb.supabase.co";
+    const SUPABASE_URL = "https://oeigtviwcirfmofghaqb.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_09EP5euKCltSUbXA1asv4g_Z1_WwU5W";
     const STORAGE_BUCKET = "Public-bucket";
 
@@ -448,7 +439,7 @@
     let currentBannerIdx = 0;
     let tempPhotoSlots = ["", "", "", ""];
     let tempBannerImg = "";
-    let activeBookingProduct = null;
+    let pendingBookingProduct = null;
 
     // ====== DIRECT CLOUD LOAD & SAVE ======
     async function loadOnlineData() {
@@ -714,50 +705,53 @@
       }).join("");
     }
 
-    function triggerWhatsAppBooking(prod, custName = "", custPhone = "", custVillage = "") {
+    function sendWhatsAppOrder(prod, custName = "", custPhone = "", custCity = "") {
       const msg = [
         `नमस्कार *साई इलेक्ट्रॉनिक, फैजपूर*!`,
         `मला खालील प्रॉडक्ट बुक करायचे आहे:`,
         `• *प्रॉडक्ट:* ${prod.name}`,
         `• *किंमत:* ₹${Number(prod.price).toLocaleString("en-IN")}`,
-        custName ? `• *ग्राहकाचे नाव:* ${custName}` : "",
+        custName ? `• *नाव:* ${custName}` : "",
         custPhone ? `• *मोबाईल नंबर:* ${custPhone}` : "",
-        custVillage ? `• *गाव / पत्ता:* ${custVillage}` : "",
+        custCity ? `• *गाव / शहर:* ${custCity}` : "",
         `(कृपया उपलब्धता व पुढील माहिती सांगावी.)`
       ].filter(Boolean).join("\n");
       window.open(`https://wa.me/${_wa}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
 
-    function bookOrderDirect(prodId) {
-      const p = appData.products.find(x => x.id === prodId);
-      if (!p) return;
-      activeBookingProduct = p;
-      document.getElementById("bookingProdSummary").innerHTML = `
-        <div class="font-bold text-slate-900">${p.name}</div>
-        <div class="text-emerald-700 font-extrabold mt-0.5">किंमत: ₹${Number(p.price).toLocaleString("en-IN")}</div>
+    function openCustomerDetailsModal(prod) {
+      pendingBookingProduct = prod;
+      document.getElementById("detailsProdBox").innerHTML = `
+        <div class="font-bold text-slate-900">${prod.name}</div>
+        <div class="text-emerald-700 font-extrabold">किंमत: ₹${Number(prod.price).toLocaleString("en-IN")}</div>
       `;
-      document.getElementById("bookCustName").value = document.getElementById("custName").value.trim();
-      document.getElementById("bookCustPhone").value = document.getElementById("custPhone").value.trim();
-      document.getElementById("bookCustVillage").value = document.getElementById("custCity").value.trim();
-      const modal = document.getElementById("customerBookingModal");
+      document.getElementById("detailName").value = document.getElementById("custName").value.trim();
+      document.getElementById("detailPhone").value = document.getElementById("custPhone").value.trim();
+      document.getElementById("detailCity").value = document.getElementById("custCity").value.trim();
+      const modal = document.getElementById("customerDetailsModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
     }
 
-    function closeBookingModal() {
-      const modal = document.getElementById("customerBookingModal");
+    function closeCustomerDetailsModal() {
+      const modal = document.getElementById("customerDetailsModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
     }
 
-    function submitCustomerBooking(e) {
+    function submitCustomerDetails(e) {
       e.preventDefault();
-      if (!activeBookingProduct) return;
-      const name = document.getElementById("bookCustName").value.trim();
-      const phone = document.getElementById("bookCustPhone").value.trim();
-      const village = document.getElementById("bookCustVillage").value.trim();
-      closeBookingModal();
-      triggerWhatsAppBooking(activeBookingProduct, name, phone, village);
+      if (!pendingBookingProduct) return;
+      const name = document.getElementById("detailName").value.trim();
+      const phone = document.getElementById("detailPhone").value.trim();
+      const city = document.getElementById("detailCity").value.trim();
+      closeCustomerDetailsModal();
+      sendWhatsAppOrder(pendingBookingProduct, name, phone, city);
+    }
+
+    function bookOrderDirect(prodId) {
+      const p = appData.products.find(x => x.id === prodId);
+      if (p) openCustomerDetailsModal(p);
     }
 
     function openProductModal(prodId) {
@@ -786,12 +780,14 @@
       `).join("");
 
       document.getElementById("modalWhatsappBtn").onclick = () => {
-        triggerWhatsAppBooking(
-          p,
-          document.getElementById("custName").value.trim(),
-          document.getElementById("custPhone").value.trim(),
-          document.getElementById("custCity").value.trim()
-        );
+        const name = document.getElementById("custName").value.trim();
+        const phone = document.getElementById("custPhone").value.trim();
+        const city = document.getElementById("custCity").value.trim();
+        if (!name || !phone || !city) {
+          openCustomerDetailsModal(p);
+          return;
+        }
+        sendWhatsAppOrder(p, name, phone, city);
       };
 
       const modal = document.getElementById("productModal");
